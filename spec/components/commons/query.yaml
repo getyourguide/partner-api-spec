@@ -67,7 +67,7 @@ components:
         type: array
     coordinates:
       allowReserved: true
-      description: Mutually exclusive with 'q' parameter! Search by latitude, longitude and radius passed as URL array.'
+      description: "Mutually exclusive with 'q' parameter! Latitude, longitude and radius in km (0.001-150), passed as URL array. On /tours, an activity matches if any of its meeting or pickup points is within the radius, so results can include activities based elsewhere."
       examples:
         allCoordinates:
           summary: Latitude, longitude, radius
