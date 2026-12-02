@@ -20,11 +20,6 @@ paths:
         Page with `end_cursor` while `has_next_page` is true, then save the last `end_cursor`
         and use it to resume polling.
 
-        On your first call, pass `update_since` instead of a cursor to skip everything the
-        daily snapshot already covers. Use the snapshot's export date (not its upload time), for
-        example `update_since=2026-11-26T00:00:00Z`. Once you have a cursor, send only the cursor:
-        when both are given, `update_since` is ignored.
-
         If you also receive a daily availability snapshot (a separate file listing bookable
         slots and their vacancy counts), use it as your baseline. A new snapshot does not clear
         this feed or reset your cursor. When both sources contain the same slot (`tour_id`,
@@ -32,6 +27,12 @@ paths:
         if the snapshot shows 4 vacancies and has a newer `update_time` than a delta showing 6,
         keep 4. There is no file-wide cutoff timestamp; use the slot's `update_time`, not the
         file date or upload time.
+
+        For your first call only, you can skip what the snapshot already covers: instead of a
+        cursor, pass `update_since` set to the newest `update_time` in the snapshot file you
+        loaded. Deltas you already have from the snapshot may come back; the newer
+        `update_time` rule above resolves them. Once you have a cursor, send only the cursor:
+        when both are given, `update_since` is ignored.
 
         This endpoint is limited to master-bill partners. A token without the master-bill
         privilege gets `403`.
@@ -77,7 +78,8 @@ components:
     availabilityChangesUpdateSince:
       description: >
         Optional. Only deltas written at or after this UTC timestamp are returned, in the
-        format of the `update_time` field. Ignored when `cursor` is given. Omit both to start
+        format of the `update_time` field. Fractional seconds are accepted and rounded down to
+        the whole second. Ignored when `cursor` is given. Omit both to start
         from the beginning of the feed. Must not be in the future, otherwise the request fails with 400.
       in: query
       name: update_since
