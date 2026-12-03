@@ -28,11 +28,18 @@ paths:
         keep 4. There is no file-wide cutoff timestamp; use the slot's `update_time`, not the
         file date or upload time.
 
+        For your first call only, you can skip what the snapshot already covers: instead of a
+        cursor, pass `update_since` set to the newest `update_time` in the snapshot file you
+        loaded. Deltas you already have from the snapshot may come back; the newer
+        `update_time` rule above resolves them. Once you have a cursor, send only the cursor:
+        when both are given, `update_since` is ignored.
+
         This endpoint is limited to master-bill partners. A token without the master-bill
         privilege gets `403`.
       parameters:
         - $ref: "../components/commons/path.yaml#/components/parameters/version"
         - $ref: "#/components/parameters/availabilityChangesCursor"
+        - $ref: "#/components/parameters/availabilityChangesUpdateSince"
         - $ref: "#/components/parameters/availabilityChangesLimit"
       responses:
         200:
@@ -68,6 +75,18 @@ components:
       schema:
         type: string
         example: djE6MjAyNi0wOS0wMVQxMzowMDowMC4wMDAwMDEsMg
+    availabilityChangesUpdateSince:
+      description: >
+        Optional. Only deltas written at or after this UTC timestamp are returned, in the
+        format of the `update_time` field. Fractional seconds are accepted and rounded down to
+        the whole second. Ignored when `cursor` is given. Omit both to start
+        from the beginning of the feed. Must not be in the future, otherwise the request fails with 400.
+      in: query
+      name: update_since
+      required: false
+      schema:
+        type: string
+        example: "2026-11-26T04:12:03Z"
     availabilityChangesLimit:
       description: Maximum number of deltas to return per page.
       in: query
