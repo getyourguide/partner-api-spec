@@ -282,6 +282,9 @@ components:
             - trolley
     LogisticsArea:
       type: object
+      description: |
+        An area where pickup is offered. A supplier shape made of several polygons is split into one area per
+        polygon.
       required:
         - name
         - full_address
@@ -290,14 +293,60 @@ components:
       properties:
         name:
           type: string
-          description: Name of the area. Shorter than full_address e.g. "Manhattan".
+          description: Name of the area. Shorter than full_address e.g. "Manhattan". Can be empty.
         full_address:
           type: string
-          description: Representing the area for the pick up location e.g. "Manhattan, New York, USA".
+          description: |
+            Representing the area for the pick up location e.g. "Manhattan, New York, USA". Can describe the whole
+            pickup region rather than this area.
         bounding_box:
           $ref: "../commons/objects.yaml#/components/schemas/BoundingBox"
         coordinates:
           $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
+        geometry:
+          $ref: "../commons/objects.yaml#/components/schemas/GeoJsonPolygon"
+    GeoJsonPolygon:
+      type: object
+      description: |
+        The real shape of a pickup area, as a GeoJSON Polygon (RFC 7946). Holes are zones the supplier excluded.
+        Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`, when the request sets
+        `include_pickup_geometry=true`. Absent when the supplier has no shape for the area.
+
+        `bounding_box` is the rectangle around the area. For the first area of a shape with several polygons, it
+        covers the whole shape, while `geometry` is only the first polygon.
+      required:
+        - type
+        - coordinates
+      example:
+        type: Polygon
+        coordinates:
+          - - [ 55.38, 25.32 ]
+            - [ 55.42, 25.32 ]
+            - [ 55.42, 25.36 ]
+            - [ 55.38, 25.36 ]
+            - [ 55.38, 25.32 ]
+      properties:
+        type:
+          type: string
+          enum:
+            - Polygon
+        coordinates:
+          type: array
+          description: |
+            Rings of the polygon. The first ring is the outer edge; any further rings are holes. Each ring is
+            closed: its first and last positions are equal.
+          items:
+            type: array
+            items:
+              type: array
+              description: |
+                A position as `[longitude, latitude]`. This is the reverse of the `lat`/`long` order used in the
+                rest of this API.
+              minItems: 2
+              maxItems: 2
+              items:
+                type: number
+                format: double
     LogisticsLocation:
       type: object
       required:

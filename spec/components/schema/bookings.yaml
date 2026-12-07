@@ -390,6 +390,16 @@ components:
               example: Hilton Miami Downtown hotel
         booking_pick_up_location:
           type: object
+          description: |
+            The pickup point. Checks on `POST /bookings`:
+
+            - For options with `pick_up_location.type` `from_areas`, the point must be inside at least one area's
+              `bounding_box`. Otherwise the request fails with `400` and error code `351`.
+            - The point must be within 1,500 km of the activity. Otherwise the request fails with `400` and error
+              code `351`.
+
+            The area's `geometry` is not checked. A point inside a `bounding_box` but outside the `geometry` is
+            accepted.
           required:
             - full_address
             - coordinates
