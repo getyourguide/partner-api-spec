@@ -398,8 +398,8 @@ components:
             - The point must be within 1,500 km of the activity. Otherwise the request fails with `400` and error
               code `351`.
 
-            The area's `geometry` is not checked. A point inside a `bounding_box` but outside the `geometry` is
-            accepted.
+            The area's `geometry` is not checked. A point inside a `bounding_box` but outside the `geometry` passes
+            the area check.
           required:
             - full_address
             - coordinates
