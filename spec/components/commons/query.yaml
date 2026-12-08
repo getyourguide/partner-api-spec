@@ -175,16 +175,6 @@ components:
         items:
           $ref: "#/components/schemas/Flags"
         type: array
-    includePickupGeometry:
-      description: |
-        Set to `true` to get the `geometry` of each pickup area in `pick_up_location.areas`. Off by default: shapes
-        can make responses much larger.
-      in: query
-      name: include_pickup_geometry
-      required: false
-      schema:
-        type: boolean
-        default: false
     limit:
       in: query
       name: limit
