@@ -32,9 +32,11 @@ paths:
         2. Identify each slot by (`tour_id`, `option_id`, `date_time`).
 
         3. Apply a delta only if its `update_time` is newer than the `update_time` you hold for
-        that slot. For example, if the baseline shows the slot as bookable with a newer
-        `update_time` than a delta showing 0 vacancies, keep the baseline. Use the slot's
-        `update_time`, not the export's file date or upload time.
+        that slot. If you hold no record for the slot, for example because it was sold out
+        and so missing from the baseline, apply the delta. Keep the `update_time` of every
+        record you apply for later comparisons. For example, if the baseline shows the slot as
+        bookable with a newer `update_time` than a delta showing 0 vacancies, keep the
+        baseline. Use the slot's `update_time`, not the export's file date or upload time.
 
         4. On your first call, pass `update_since` set to the newest `update_time` in the
         baseline instead of a cursor, then follow `end_cursor` from there. If the baseline has
