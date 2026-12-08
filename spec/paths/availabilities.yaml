@@ -20,19 +20,31 @@ paths:
         Page with `end_cursor` while `has_next_page` is true, then save the last `end_cursor`
         and use it to resume polling.
 
-        If you also receive a daily availability snapshot (a separate file listing bookable
-        slots and their vacancy counts), use it as your baseline. A new snapshot does not clear
-        this feed or reset your cursor. When both sources contain the same slot (`tour_id`,
-        `option_id`, `date_time`), keep the record with the newer `update_time`. For example,
-        if the snapshot shows 4 vacancies and has a newer `update_time` than a delta showing 6,
-        keep 4. There is no file-wide cutoff timestamp; use the slot's `update_time`, not the
-        file date or upload time.
+        The feed is ordered by when GetYourGuide recorded each change, not by `update_time`.
+        Records for different slots can therefore appear out of `update_time` order. For each
+        slot, keep the record with the newest `update_time`.
 
-        For your first call only, you can skip what the snapshot already covers: instead of a
-        cursor, pass `update_since` set to the newest `update_time` in the snapshot file you
-        loaded. Deltas you already have from the snapshot may come back; the newer
-        `update_time` rule above resolves them. Once you have a cursor, send only the cursor:
-        when both are given, `update_since` is ignored.
+        To build a full view of availability, combine this feed with the v4 exports:
+
+        1. Load the v4 availabilities export as your baseline. It lists bookable slots with an
+        `update_time` per slot. Use the v4 prices export only to look up `vacancies` counts.
+
+        2. Identify each slot by (`tour_id`, `option_id`, `date_time`).
+
+        3. Apply a delta only if its `update_time` is newer than the `update_time` you hold for
+        that slot. For example, if the baseline shows the slot as bookable with a newer
+        `update_time` than a delta showing 0 vacancies, keep the baseline. Use the slot's
+        `update_time`, not the export's file date or upload time.
+
+        4. On your first call, pass `update_since` set to the newest `update_time` in the
+        baseline instead of a cursor, then follow `end_cursor` from there. If the baseline has
+        no slots, omit both `update_since` and `cursor` to start from the beginning of the
+        feed. Some deltas the
+        baseline already covers may come back; the `update_time` rule in step 3 resolves them.
+        Once you have a cursor, send only the cursor: when both are given, `update_since` is
+        ignored.
+
+        A new export does not clear this feed or reset your cursor.
 
         This endpoint is limited to master-bill partners. A token without the master-bill
         privilege gets `403`.
@@ -56,7 +68,9 @@ paths:
                     properties:
                       deltas:
                         type: array
-                        description: Availability deltas ordered by feed position ascending.
+                        description: >
+                          Availability deltas ordered by feed position ascending. Feed position
+                          follows when GetYourGuide recorded each change, not `update_time`.
                         items:
                           $ref: "#/components/schemas/AvailabilityDelta"
         4XX:
@@ -118,7 +132,11 @@ components:
         option_id:
           $ref: "../components/commons/fields.yaml#/components/schemas/OptionId"
         date_time:
-          description: The start of the availability slot, in UTC.
+          description: >
+            The start of the availability slot in the activity's local time, without a time zone
+            offset. Open-ticket slots, which have a date but no start time, show `T00:00:00`. To
+            tell them apart from slots that start at midnight, check `operating_hours_based` on
+            the option in the v4 options export.
           type: string
           format: datetime
           example: "2026-09-15T14:30:00"
