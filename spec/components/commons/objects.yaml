@@ -307,8 +307,8 @@ components:
         coordinates:
           $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
         geometry:
-          $ref: "../commons/objects.yaml#/components/schemas/GeoJsonPolygon"
-    GeoJsonPolygon:
+          $ref: "../commons/objects.yaml#/components/schemas/LogisticsAreaGeometry"
+    LogisticsAreaGeometry:
       type: object
       description: |
         The real shape of a pickup area, as a GeoJSON Polygon (RFC 7946). Holes are zones the supplier excluded.
