@@ -311,7 +311,8 @@ components:
     LogisticsAreaGeometry:
       type: object
       description: |
-        The real shape of a pickup area, as a GeoJSON Polygon (RFC 7946). Holes are zones the supplier excluded.
+        The real shape of a pickup area, as a GeoJSON Polygon (RFC 7946).
+        Holes are places inside the outline that the area does not cover.
         Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`. Absent when the supplier
         has no shape for the area.
       required:
