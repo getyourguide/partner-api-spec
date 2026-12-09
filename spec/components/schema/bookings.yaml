@@ -391,7 +391,8 @@ components:
         booking_pick_up_location:
           type: object
           description: |
-            The pickup point. Checks on `POST /bookings`:
+            The pickup point. Checks on `POST /bookings` when the option's `questions.booking_questions` include
+            `booking_customer_accommodation`:
 
             - For options with `pick_up_location.type` `from_areas`, the point must be inside at least one area's
               `bounding_box`. Otherwise the request fails with `400` and error code `351`.
