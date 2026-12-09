@@ -314,7 +314,7 @@ components:
         The pickup area as a GeoJSON Polygon (RFC 7946): the supplier's shape, or the area's rectangle when there is no shape.
         Holes are places inside the outline that the area does not cover.
         Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`.
-        Absent when the area has neither a shape nor a rectangle.
+        Absent when the area has no shape and its `bounding_box` is incomplete or has zero or negative size.
       required:
         - type
         - coordinates
@@ -366,6 +366,11 @@ components:
           $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
     BoundingBox:
       type: object
+      example:
+        sw_lat: 25.32
+        sw_long: 55.38
+        ne_lat: 25.36
+        ne_long: 55.42
       properties:
         sw_lat:
           type: number
