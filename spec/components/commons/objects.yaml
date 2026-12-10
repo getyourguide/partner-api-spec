@@ -313,9 +313,28 @@ components:
       type: object
       description: |
         The pickup area as a GeoJSON Polygon (RFC 7946): the supplier's shape, or the area's rectangle when there is no shape.
-        Holes are places inside the outline that the area does not cover.
+        Holes are places inside the outline that the area does not cover. A point is in the area when it is inside
+        the outline and not inside any hole.
         Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`.
         Absent when the area has no shape and its `bounding_box` is incomplete or has zero or negative size.
+
+        A shape without holes has one ring, the outline:
+        ```json
+        {"type": "Polygon", "coordinates": [
+          [[55.38, 25.32], [55.42, 25.33], [55.41, 25.36], [55.38, 25.35], [55.38, 25.32]]
+        ]}
+        ```
+
+        A shape with holes lists the outline first, then one ring per hole:
+        ```json
+        {"type": "Polygon", "coordinates": [
+          [[55.30, 25.20], [55.36, 25.20], [55.36, 25.26], [55.30, 25.26], [55.30, 25.20]],
+          [[55.32, 25.22], [55.32, 25.24], [55.34, 25.24], [55.34, 25.22], [55.32, 25.22]]
+        ]}
+        ```
+
+        Supplier rings keep the direction they were drawn in. Tell the outline from a hole by its position in
+        `coordinates`, not by its direction.
       required:
         - type
         - coordinates
