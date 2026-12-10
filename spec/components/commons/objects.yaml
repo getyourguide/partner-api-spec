@@ -282,6 +282,24 @@ components:
             - trolley
     LogisticsArea:
       type: object
+      description: |
+        An area where pickup is offered. `bounding_box` is the rectangle around the area.
+
+        A supplier shape made of several polygons is split into one area per polygon, and each area's `geometry` is
+        its own polygon. The first of these areas keeps the original area's `coordinates`, and its `bounding_box`
+        covers the whole shape, so it can be larger than its `geometry`. Each other area gets its polygon's center
+        as `coordinates` and the rectangle around its polygon as `bounding_box`.
+      example:
+        name: Sharjah
+        full_address: Sharjah, United Arab Emirates
+        coordinates:
+          lat: 25.34
+          long: 55.40
+        bounding_box:
+          sw_lat: 25.32
+          sw_long: 55.38
+          ne_lat: 25.36
+          ne_long: 55.42
       required:
         - name
         - full_address
@@ -290,14 +308,71 @@ components:
       properties:
         name:
           type: string
-          description: Name of the area. Shorter than full_address e.g. "Manhattan".
+          description: Name of the area. Shorter than full_address e.g. "Manhattan". Can be empty.
         full_address:
           type: string
-          description: Representing the area for the pick up location e.g. "Manhattan, New York, USA".
+          description: |
+            Representing the area for the pick up location e.g. "Manhattan, New York, USA". Can describe the whole
+            pickup region rather than this area.
         bounding_box:
           $ref: "../commons/objects.yaml#/components/schemas/BoundingBox"
         coordinates:
           $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
+        geometry:
+          description: Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`.
+          allOf:
+            - $ref: "../commons/objects.yaml#/components/schemas/LogisticsAreaGeometry"
+    LogisticsAreaGeometry:
+      type: object
+      description: |
+        The pickup area as a GeoJSON Polygon: the supplier's shape, or the area's rectangle when there is no shape.
+        Holes are places inside the outline that the area does not cover. A point is in the area when it is inside
+        the outline and not inside any hole.
+        Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`.
+        Absent when the area has no shape and its `bounding_box` is incomplete or has zero or negative size.
+
+        A shape without holes has one ring, the outline:
+        ```json
+        {"type": "Polygon", "coordinates": [
+          [[55.38, 25.32], [55.42, 25.33], [55.41, 25.36], [55.38, 25.35], [55.38, 25.32]]
+        ]}
+        ```
+
+        A shape with holes lists the outline first, then one ring per hole:
+        ```json
+        {"type": "Polygon", "coordinates": [
+          [[55.30, 25.20], [55.36, 25.20], [55.36, 25.26], [55.30, 25.26], [55.30, 25.20]],
+          [[55.32, 25.22], [55.32, 25.24], [55.34, 25.24], [55.34, 25.22], [55.32, 25.22]]
+        ]}
+        ```
+
+        Supplier rings keep the direction they were drawn in. Tell the outline from a hole by its position in
+        `coordinates`, not by its direction.
+      required:
+        - type
+        - coordinates
+      properties:
+        type:
+          type: string
+          enum:
+            - Polygon
+        coordinates:
+          type: array
+          description: |
+            Rings of the polygon. The first ring is the outer edge; any further rings are holes. Each ring is
+            closed: its first and last positions are equal.
+          items:
+            type: array
+            items:
+              type: array
+              description: |
+                A position as `[longitude, latitude]`. This is the reverse of the `lat`/`long` order used in the
+                rest of this API.
+              minItems: 2
+              maxItems: 2
+              items:
+                type: number
+                format: double
     LogisticsLocation:
       type: object
       required:
@@ -316,6 +391,11 @@ components:
           $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
     BoundingBox:
       type: object
+      example:
+        sw_lat: 25.32
+        sw_long: 55.38
+        ne_lat: 25.36
+        ne_long: 55.42
       properties:
         sw_lat:
           type: number
