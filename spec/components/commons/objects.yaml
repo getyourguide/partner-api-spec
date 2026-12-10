@@ -325,7 +325,7 @@ components:
     LogisticsAreaGeometry:
       type: object
       description: |
-        The pickup area as a GeoJSON Polygon (RFC 7946): the supplier's shape, or the area's rectangle when there is no shape.
+        The pickup area as a GeoJSON Polygon: the supplier's shape, or the area's rectangle when there is no shape.
         Holes are places inside the outline that the area does not cover. A point is in the area when it is inside
         the outline and not inside any hole.
         Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`.
