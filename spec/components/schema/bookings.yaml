@@ -403,7 +403,8 @@ components:
               code `351`.
 
             The area's `geometry` is not checked. A point inside a `bounding_box` but outside the `geometry` passes
-            the area check.
+            the area check. This includes a point between the polygons of a split shape that is inside the first
+            area's `bounding_box`.
           required:
             - full_address
             - coordinates

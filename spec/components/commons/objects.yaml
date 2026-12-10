@@ -283,11 +283,12 @@ components:
     LogisticsArea:
       type: object
       description: |
-        An area where pickup is offered. A supplier shape made of several polygons is split into one area per
-        polygon.
+        An area where pickup is offered. `bounding_box` is the rectangle around the area.
 
-        `bounding_box` is the rectangle around the area. For the first area of a split shape, it covers the whole
-        shape, not just its own polygon.
+        A supplier shape made of several polygons is split into one area per polygon, and each area's `geometry` is
+        its own polygon. The first of these areas keeps the original area's `coordinates`, and its `bounding_box`
+        covers the whole shape, so it can be larger than its `geometry`. Each other area gets its polygon's center
+        as `coordinates` and the rectangle around its polygon as `bounding_box`.
       required:
         - name
         - full_address
