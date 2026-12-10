@@ -402,9 +402,9 @@ components:
             - The point must be within 1,500 km of the activity. Otherwise the request fails with `400` and error
               code `351`.
 
-            The area's `geometry` is not checked. A point inside a `bounding_box` but outside the `geometry` passes
-            the area check. This includes a point between the polygons of a split shape that is inside the first
-            area's `bounding_box`.
+            The area's `geometry` is not checked yet. A point inside a `bounding_box` but outside the `geometry` passes
+            the area check today. This includes a point between the polygons of a split shape that is inside the
+            first area's `bounding_box`. This check may be tightened, so send points inside `geometry`.
           required:
             - full_address
             - coordinates

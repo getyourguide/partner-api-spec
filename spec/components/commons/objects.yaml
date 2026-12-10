@@ -289,6 +289,17 @@ components:
         its own polygon. The first of these areas keeps the original area's `coordinates`, and its `bounding_box`
         covers the whole shape, so it can be larger than its `geometry`. Each other area gets its polygon's center
         as `coordinates` and the rectangle around its polygon as `bounding_box`.
+      example:
+        name: Sharjah
+        full_address: Sharjah, United Arab Emirates
+        coordinates:
+          lat: 25.34
+          long: 55.40
+        bounding_box:
+          sw_lat: 25.32
+          sw_long: 55.38
+          ne_lat: 25.36
+          ne_long: 55.42
       required:
         - name
         - full_address
@@ -308,7 +319,9 @@ components:
         coordinates:
           $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
         geometry:
-          $ref: "../commons/objects.yaml#/components/schemas/LogisticsAreaGeometry"
+          description: Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`.
+          allOf:
+            - $ref: "../commons/objects.yaml#/components/schemas/LogisticsAreaGeometry"
     LogisticsAreaGeometry:
       type: object
       description: |
@@ -338,14 +351,6 @@ components:
       required:
         - type
         - coordinates
-      example:
-        type: Polygon
-        coordinates:
-          - - [ 55.38, 25.32 ]
-            - [ 55.42, 25.32 ]
-            - [ 55.42, 25.36 ]
-            - [ 55.38, 25.36 ]
-            - [ 55.38, 25.32 ]
       properties:
         type:
           type: string
