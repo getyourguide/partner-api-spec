@@ -399,6 +399,8 @@ components:
             - For options with `pick_up_location.type` `from_locations`, the point must match the `coordinates` of one
               of the `locations`, to within 0.00001 degrees. Otherwise the request fails with `400` and error code
               `351`.
+            - If the option has no `pick_up_location`, or no `areas` or `locations` for its `type`, any point is
+              accepted.
             - The point must be within 1,500 km of the activity. Otherwise the request fails with `400` and error
               code `351`.
 
