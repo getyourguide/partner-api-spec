@@ -413,8 +413,8 @@ components:
             - The point must be within 1,500 km of the activity. Otherwise the request fails with `400` and error
               code `351`.
 
-            When the question is not mandatory, or the option does not ask it, only `coordinates.lat` and
-            `coordinates.long` must be set. Otherwise the request fails with `400` and error code `351`.
+            When the question is not mandatory, or the option does not ask it, the API only checks that `coordinates`
+            has `lat` and `long`. Otherwise the request fails with `400` and error code `351`.
 
             The area's `geometry` is not checked yet. A point inside a `bounding_box` but outside the `geometry` passes
             the area check today. This includes a point between the polygons of a split shape that is inside the
