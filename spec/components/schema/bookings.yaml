@@ -411,7 +411,7 @@ components:
             - If the option has no `pick_up_location`, or its `type` is `from_areas` or `from_locations` without that
               list, the point is not matched against areas or locations. The 1,500 km check below still applies.
             - The point must be within 1,500 km of the activity. Otherwise the request fails with `400` and error
-              code `351`.
+              code `351`. If the activity has no location to measure from, the request fails with `503`.
 
             When the question is not mandatory, or the option does not ask it, the API only checks that `coordinates`
             has `lat` and `long`. Otherwise the request fails with `400` and error code `351`.
