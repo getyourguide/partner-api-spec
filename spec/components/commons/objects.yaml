@@ -29,6 +29,18 @@ components:
           $ref: "fields.yaml#/components/schemas/Latitude"
         long:
           $ref: "fields.yaml#/components/schemas/Longitude"
+    NullableCoordinates:
+      type: object
+      nullable: true
+      description: A point. Can be null.
+      required:
+        - lat
+        - long
+      properties:
+        lat:
+          $ref: "fields.yaml#/components/schemas/Latitude"
+        long:
+          $ref: "fields.yaml#/components/schemas/Longitude"
     Durations:
       type: object
       properties:
@@ -294,7 +306,7 @@ components:
         original area has no box. Each other area gets its polygon's center as `coordinates` and the rectangle around
         its polygon as `bounding_box`.
 
-        `coordinates` is a reference point for the area. It is not always inside `geometry`. Can be null.
+        `coordinates` is a reference point for the area. It is not always inside `geometry`.
       example:
         name: Sharjah
         full_address: Sharjah, United Arab Emirates
@@ -334,7 +346,7 @@ components:
           allOf:
             - $ref: "../commons/objects.yaml#/components/schemas/BoundingBox"
         coordinates:
-          $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
+          $ref: "../commons/objects.yaml#/components/schemas/NullableCoordinates"
         geometry:
           description: Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`.
           allOf:
@@ -392,7 +404,7 @@ components:
                 format: double
     LogisticsLocation:
       type: object
-      description: A pickup point. `coordinates` can be null.
+      description: A pickup point.
       required:
         - name
         - full_address
@@ -408,7 +420,7 @@ components:
           description: |
             Representing the location for the pick up location e.g. Louvre Museum, Paris, France. Can be null.
         coordinates:
-          $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
+          $ref: "../commons/objects.yaml#/components/schemas/NullableCoordinates"
     BoundingBox:
       type: object
       nullable: true
