@@ -188,22 +188,25 @@ components:
       properties:
         type:
           type: string
+          nullable: true
           description: |
             Indicates the source type for pickup. Possible values:
             - from_areas
             - from_locations
+
+            Can be null.
         description:
           description: Description of the pick up location translated to the language of the user.
           example: "Pick up from your hotel in Manhattan"
           type: string
         areas:
           type: array
-          description: "Provide this if type is 'from_areas'."
+          description: Set when `type` is `from_areas`. Can be missing.
           items:
             $ref: "../commons/objects.yaml#/components/schemas/LogisticsArea"
         locations:
           type: array
-          description: "Provide this if type is 'from_locations'."
+          description: Set when `type` is `from_locations`. Can be missing.
           items:
             $ref: "../commons/objects.yaml#/components/schemas/LogisticsLocation"
         transportation_types:
@@ -286,9 +289,12 @@ components:
         An area where pickup is offered. `bounding_box` is the rectangle around the area.
 
         A supplier shape made of several polygons is split into one area per polygon, and each area's `geometry` is
-        its own polygon. The first of these areas keeps the original area's `coordinates`, and its `bounding_box`
-        covers the whole shape, so it can be larger than its `geometry`. Each other area gets its polygon's center
-        as `coordinates` and the rectangle around its polygon as `bounding_box`.
+        its own polygon. The first of these areas keeps the original area's `coordinates`. Its `bounding_box` is the
+        original area's box, which can be larger than its `geometry`, or the rectangle around its polygon when the
+        original area has no box. Each other area gets its polygon's center as `coordinates` and the rectangle around
+        its polygon as `bounding_box`.
+
+        `coordinates` is a reference point for the area. It is not always inside `geometry`. Can be null.
       example:
         name: Sharjah
         full_address: Sharjah, United Arab Emirates
@@ -311,11 +317,14 @@ components:
           description: Name of the area. Shorter than full_address e.g. "Manhattan". Can be empty.
         full_address:
           type: string
+          nullable: true
           description: |
             Representing the area for the pick up location e.g. "Manhattan, New York, USA". Can describe the whole
-            pickup region rather than this area.
+            pickup region rather than this area. Can be null.
         bounding_box:
-          $ref: "../commons/objects.yaml#/components/schemas/BoundingBox"
+          description: Can be null. Then the area has no `geometry` either.
+          allOf:
+            - $ref: "../commons/objects.yaml#/components/schemas/BoundingBox"
         coordinates:
           $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
         geometry:
@@ -329,7 +338,7 @@ components:
         Holes are places inside the outline that the area does not cover. A point is in the area when it is inside
         the outline and not inside any hole.
         Only returned by `GET /tours/{tour_id}/options` and `GET /options/{option_id}`.
-        Absent when the area has no shape and its `bounding_box` is incomplete or has zero or negative size.
+        Absent when the area has no shape and its `bounding_box` is missing, incomplete, or has zero or negative size.
 
         A shape without holes has one ring, the outline:
         ```json
@@ -375,22 +384,26 @@ components:
                 format: double
     LogisticsLocation:
       type: object
+      description: A pickup point. `coordinates` can be null.
       required:
         - name
         - full_address
-        - bounding_box
         - coordinates
       properties:
         name:
           type: string
-          description: Name of the location. Shorter than full_address e.g. Louvre Museum.
+          nullable: true
+          description: Name of the location. Shorter than full_address e.g. Louvre Museum. Can be null.
         full_address:
           type: string
-          description: Representing the location for the pick up location e.g. Louvre Museum, Paris, France.
+          nullable: true
+          description: |
+            Representing the location for the pick up location e.g. Louvre Museum, Paris, France. Can be null.
         coordinates:
           $ref: "../commons/objects.yaml#/components/schemas/Coordinates"
     BoundingBox:
       type: object
+      nullable: true
       example:
         sw_lat: 25.32
         sw_long: 55.38
