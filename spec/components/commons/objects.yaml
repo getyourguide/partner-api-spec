@@ -306,6 +306,14 @@ components:
           sw_long: 55.38
           ne_lat: 25.36
           ne_long: 55.42
+        geometry:
+          type: Polygon
+          coordinates:
+            - - [55.38, 25.32]
+              - [55.42, 25.33]
+              - [55.41, 25.36]
+              - [55.38, 25.35]
+              - [55.38, 25.32]
       required:
         - name
         - full_address
