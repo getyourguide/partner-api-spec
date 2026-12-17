@@ -379,7 +379,9 @@ components:
       properties:
         booking_customer_accommodation:
           type: object
-          description: Deprecated. Use `booking_pick_up_location` instead.
+          description: |
+            Deprecated. Use `booking_pick_up_location` instead. If the question is mandatory, sending both answers fails
+            with `400` and error code `359`.
           required:
             - value
           deprecated: true
@@ -392,17 +394,28 @@ components:
           type: object
           description: |
             The pickup point. Checks on `POST /bookings` when the option's `questions.booking_questions` include
-            `booking_customer_accommodation`:
+            `booking_customer_accommodation` with `mandatory: true`:
 
+            - An answer is required: this one or the deprecated `booking_customer_accommodation`. With neither, the
+              request fails with `400` and error code `351`. With both, it fails with `400` and error code `359`.
+            - `full_address` must not be blank and can have at most 2,000 characters. `lat` and `long` are required
+              and must be in range. Otherwise the request fails with `400` and error code `351`.
             - If `pick_up_location.type` is `from_areas` and the option has `areas`, the point must be inside at least
-              one area's `bounding_box`. Otherwise the request fails with `400` and error code `351`.
+              one area's `bounding_box`. An area without a complete `bounding_box` matches no point. Otherwise the
+              request fails with `400` and error code `351`.
             - If `pick_up_location.type` is `from_locations` and the option has `locations`, the point must match the
               `coordinates` of one of them, to within 0.00001 degrees. Otherwise the request fails with `400` and error
               code `351`.
-            - If the option has no `pick_up_location`, or no `areas` or `locations` for its `type`, the point is not
-              matched against areas or locations. The 1,500 km check below still applies.
+            - If `pick_up_location.type` is null or any other value, the point is checked as above against whichever
+              of `areas` or `locations` is set. If both or neither are set, it is not matched against either.
+            - If the option has no `pick_up_location`, or its `type` is `from_areas` or `from_locations` without that
+              list, the point is not matched against areas or locations. The 1,500 km check below still applies.
             - The point must be within 1,500 km of the activity. Otherwise the request fails with `400` and error
-              code `351`.
+              code `351`. If the activity has no location to measure from, the request fails with `503`.
+
+            When the question is not mandatory, or the option does not ask it, the API only checks that `coordinates`
+            has `lat` and `long` and that they are in range. Otherwise the request fails with `400` and error code
+            `351`.
 
             The area's `geometry` is not checked yet. A point inside a `bounding_box` but outside the `geometry` passes
             the area check today. This includes a point between the polygons of a split shape that is inside the

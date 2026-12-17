@@ -98,7 +98,8 @@ components:
                     type: string
                     description: |
                       Name of the question. `booking_customer_accommodation` is deprecated: it is always returned
-                      together with `booking_pick_up_location`, which should be answered instead.
+                      together with `booking_pick_up_location`, which should be answered instead. Both have the same
+                      `mandatory` value.
                     enum: [
                       booking_child_safety_seat,
                       booking_cruise_details,
